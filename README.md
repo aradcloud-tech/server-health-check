@@ -1,5 +1,7 @@
 # AradCloud Server Health Check
 
+[Visit the project website](https://aradcloud-tech.github.io/server-health-check/) for sample output, copyable commands and the CLI reference.
+
 A read-only Linux snapshot for the moment someone asks, “Is the server running out of resources?” Check CPU, RAM, swap, one filesystem, load, uptime and optional systemd services in one command. Runs as an ordinary user with Python 3.9+ and a mounted `/proc`. No package installation, telemetry or network probes.
 
 ## Quick start
