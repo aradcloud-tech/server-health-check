@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AradCloud Server Health Check | Linux CLI for CPU, RAM &amp; Disk</title>
+<meta name="description" content="Check Linux CPU, memory, swap, disk usage, load, uptime and systemd services. Run a read-only Python script and export a text or JSON report.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://aradcloud-tech.github.io/server-health-check/">
+<meta property="og:url" content="https://aradcloud-tech.github.io/server-health-check/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AradCloud Server Health Check">
+<meta property="og:description" content="A read-only Linux health report in one command. See the output, tune thresholds and export JSON.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312449e'/%3E%3Cpath d='M3 17h7l4-11 5 20 3-9h7' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AradCloud Server Health Check","operatingSystem":"Linux","applicationCategory":"UtilitiesApplication","softwareRequirements":"Python 3.9 or later and /proc","url":"https://aradcloud-tech.github.io/server-health-check/","downloadUrl":"https://github.com/aradcloud-tech/server-health-check/archive/refs/heads/main.zip","author":{"@type":"Organization","name":"AradCloud","url":"https://aradcloud.com/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:20px}body{margin:0;color:#102448;font:16px/1.6 "Segoe UI",Arial,sans-serif;--blue:#12449e;--muted:#465d7c;--line:#dce5f2}
+.wrap{width:min(1160px,91%);margin:auto}a{color:var(--blue);text-underline-offset:4px}button,a{touch-action:manipulation}button{font:inherit;cursor:pointer}a:hover{color:#0065cf}a:focus-visible,button:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid #ee9000;outline-offset:3px}
+svg{display:block}.ic{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{border-bottom:1px solid var(--line)}.bar,nav,.row,.btn,.badge,.top,.facts,.feature,.links,.actions,footer .wrap{display:flex;align-items:center}.bar,.top,.facts,footer .wrap{justify-content:space-between}.bar{min-height:80px}.brand svg{width:166px;height:auto}nav{gap:34px}nav a,.btn,footer a{text-decoration:none;font-weight:600;font-size:15px;color:#21395d}.btn{border:1px solid #bdcce1;padding:13px 20px;gap:10px;border-radius:10px;justify-content:center;background:white;line-height:1.4}.btn:hover{background:#edf5ff;border-color:#789ac9}.compact{padding:10px 16px}.primary{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 6px 14px #12449e25}.primary:hover{color:white;background:#093581}
+.hero{background:radial-gradient(ellipse at 82% 55%,#cbdfff,transparent 55%),linear-gradient(112deg,#f9fcff,#eaf3ff);position:relative;isolation:isolate;overflow:hidden}.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#4384cb18 1px,transparent 1px),linear-gradient(90deg,#4384cb18 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(90deg,transparent 18%,#000);z-index:-1}
+.pulse{position:absolute;bottom:0;right:0;width:78%;z-index:-1}
+.grid{display:grid;grid-template-columns:1fr 1.08fr;align-items:center;gap:5%;padding-block:clamp(62px,6.8vw,108px)}
+.badge,.eyebrow{color:var(--blue);font:700 12px/1.5 "Segoe UI",Arial,sans-serif;letter-spacing:1.65px;text-transform:uppercase}.badge{gap:9px}.badge svg{width:27px;height:26px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(56px,6.05vw,86px);letter-spacing:-.063em;line-height:1.01;margin:20px 0 24px;font-weight:760}h1 span{display:block;color:var(--blue)}h1 b{color:#ff9900}.lead{font-size:clamp(17px,1.42vw,20px);color:var(--muted);max-width:480px;line-height:1.6}
+.actions{gap:12px;flex-wrap:wrap;margin:30px 0 18px}.small{color:var(--muted);font-size:14px}.terminal{min-width:0;background:#0b1c38;color:#e3efff;border:1px solid #213b62;border-radius:18px;box-shadow:0 22px 44px -12px #163c7550,0 0 0 7px #ffffff80}
+.top{border-bottom:1px solid #344561;background:#142946;border-radius:18px 18px 0 0;padding:16px 21px;color:#d4e4ff;font-size:13px;font-weight:600}.dots{display:flex;gap:6px}.dots i{border-radius:50%;width:10px;height:10px;background:#ff886b}.dots i+i{background:#ffc55d}.dots i:last-child{background:#56d4a0}
+pre,code,.report,.cmd{font-family:Consolas,"Liberation Mono",monospace}.report{padding:26px 26px 22px;font-size:clamp(13px,1.07vw,16px);line-height:1.7}.cmd{color:#fff;overflow-wrap:anywhere}.cmd span{color:#67d8ff}.stamp{color:#aabedc;margin:18px 0 12px;font-size:.88em}.reading{display:grid;grid-template-columns:5em 9em auto;line-height:2}.reading strong{color:#65e8c1}.reading.warn strong,.reading.warn em,.alert{color:#ffc15a}em{font-style:normal}.reading span{color:#c2d6f7}.caption{font-size:13px;color:#c5d6ef;border-top:1px solid #304464;margin:0 24px;padding:14px 0;display:flex;align-items:center;gap:9px}.caption i{width:8px;height:8px;background:#ff9900;border-radius:50%}
+.strip{border-block:1px solid var(--line)}.facts{padding:30px 0;gap:18px}.feature{gap:14px;font-weight:650;font-size:16px}.feature .ic{width:27px;height:27px;color:var(--blue)}.feature small{display:block;font-size:14px;color:var(--muted);font-weight:400}
+.section{padding:72px 0}.section+.section{border-top:1px solid var(--line)}h2{font-size:clamp(32px,3.3vw,46px);letter-spacing:-.045em;line-height:1.15;margin:10px 0 16px}h3{font-size:20px;letter-spacing:-.02em}p{color:var(--muted)}.how{display:grid;grid-template-columns:1fr 1.45fr;gap:6%}.how>*{min-width:0}.options{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.options button,.copy{border:1px solid var(--line);border-radius:8px;padding:7px 12px;background:white;color:#20416e;font-size:14px;font-weight:600}.options button[aria-pressed=true]{background:#e5efff;border-color:#94b4ec;color:#0b408e}.options button:hover{border-color:var(--blue)}.code{background:#0b1c38;border-radius:12px;padding:18px;color:white}.row{justify-content:space-between;gap:8px}.copy{background:#1d3659;color:white;border-color:#486383;display:flex;gap:7px;align-items:center}.copy:hover{background:#2b4a75}.copy svg{width:15px}.code small{color:#c0d3ef}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin-bottom:0;line-height:1.85}.hint{margin-top:12px}.links{gap:22px;margin-top:22px;font-weight:600;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;text-align:left;margin:24px 0 12px}th,td{border-bottom:1px solid var(--line);padding:14px 10px;vertical-align:top}th{background:#f3f7fd;font-size:14px}td{color:#3f5572}td:first-child{color:#12449e;font-weight:600}td code{overflow-wrap:anywhere}.split{display:grid;grid-template-columns:1fr 1fr;gap:7%}.split>*{min-width:0}details{border-bottom:1px solid var(--line);padding:16px 0}summary{cursor:pointer;font-weight:600}details p{margin-top:10px}.more{display:block;padding:15px 0;border-bottom:1px solid var(--line);font-weight:600;text-decoration:none}.more small{display:block;font-weight:400;color:var(--muted)}.more:after{content:"↗";float:right;margin-top:-38px}.more{padding-right:22px}.more:after{margin-right:-20px}
+footer{background:#f2f7ff;padding:25px 0}footer .wrap{gap:12px;flex-wrap:wrap}footer a{margin-right:14px}
+@media(max-width:980px){.grid{gap:4%}.report{padding:20px 16px}.reading{grid-template-columns:4.7em 7.6em auto}.feature{gap:8px}.feature small{font-size:12px}.btn{padding:12px 14px}.how{grid-template-columns:1fr 1.25fr}nav{gap:18px}}
+@media(max-width:840px){.grid,.how,.split{grid-template-columns:1fr;gap:36px}.grid{padding:48px 0 55px}.hero .wrap,.section{max-width:640px}.report{font-size:15px;padding:24px}.reading{grid-template-columns:5em 10em auto}.facts{display:grid;grid-template-columns:1fr 1fr}.section{padding:48px 0}nav{display:none}.bar{min-height:68px}.pulse{width:150%}.lead{max-width:580px}.feature small{font-size:14px}}
+@media(max-width:520px){.brand svg{width:131px}.compact{font-size:13px;padding:8px 10px}.compact svg{width:17px}.grid{padding-top:38px}h1{font-size:clamp(42px,12.4vw,60px)}.actions .btn{flex:1;font-size:14px;white-space:nowrap;padding:13px 8px;gap:6px}.actions{gap:8px}.feature{font-size:14px;align-items:start}.feature small{font-size:12px}.feature .ic{height:20px;width:20px}.facts{gap:22px 10px}.reading{grid-template-columns:4em 6.7em auto}.report{font-size:clamp(11px,3.23vw,14px);padding:18px 12px}.top{padding:13px}.caption{margin:0 12px;font-size:12px}.small{font-size:13px}th,td{padding:12px 5px;font-size:14px}.options button{padding:7px 9px}.badge{font-size:11px}.code{padding:14px}pre{font-size:13px}}
+@media(max-width:365px){.actions{display:grid}.brand svg{width:114px}.facts{grid-template-columns:1fr}.reading{grid-template-columns:3.7em 6em auto}.compact{padding:7px}.report{padding-inline:9px}}
+@media(max-width:520px){.stamp{max-width:29ch}.reading{grid-template-columns:3.75em 5.2em auto}.reading em{overflow-wrap:normal}.reading em span{color:inherit;white-space:nowrap}}
+@media(max-width:520px){.stamp{max-width:none}.stamp time{display:block}.stamp .sep{display:none}.stamp .alert{float:right;margin-top:-3.4em}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="https://aradcloud.com/" aria-label="AradCloud home"><svg width="212" height="33" viewBox="0 0 212 33" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M37.9365 32.0227H47.7979V31.8153C47.1178 31.6909 46.4377 30.2392 46.4377 29.617V14.8926C47.1178 14.0216 48.223 13.192 49.3706 13.192C52.0485 13.192 50.2208 17.5057 53.9188 17.5057C54.7689 17.5057 57.1917 16.7591 57.1917 15.6392C57.1917 12.4454 55.4915 9.70795 51.921 9.70795C49.2856 9.70795 47.1178 11.3256 46.4377 13.6483V10.1227L38.2766 12.2795C39.0842 12.6528 39.2967 13.9801 39.2967 14.7267V29.617C39.2967 30.2392 38.6166 31.6909 37.9365 31.8153V32.0227Z" fill="#12449E"/>
+<path d="M70.697 28.1653C69.7619 28.829 68.7843 29.1193 68.0192 29.1193C66.4889 29.1193 64.9162 27.792 64.9162 25.6767C64.9162 22.6489 68.0192 22.6074 70.697 21.9437V28.1653ZM58.6678 15.5562C58.6678 17.9619 61.0482 18.3767 62.1533 18.3767C63.4285 18.3767 65.2563 17.8375 65.2563 15.7221C65.2563 14.0216 66.4889 12.1966 68.2317 12.1966C70.612 12.1966 70.697 15.6392 70.697 17.879V19.5381C65.5963 20.2846 57.9027 21.4045 57.9027 27.4602C57.9027 31.1517 60.7081 32.479 63.7261 32.479C65.9789 32.479 69.0818 31.7324 71.0796 30.3221C72.7373 33.3915 78.9857 32.6863 81.8336 29.6585V29.4511C79.3683 30.4051 77.8806 29.3682 77.8806 26.6721V17.879C77.8806 12.2795 73.0349 9.70795 68.0192 9.70795C63.0035 9.70795 58.6678 12.2795 58.6678 15.5562Z" fill="#12449E"/>
+<path d="M95.4687 12.9432V29.4511C95.4687 29.5756 95.3412 29.7 95.2137 29.7C90.6231 29.7 88.5403 25.3449 88.5403 21.2801C88.5403 18.1278 89.5604 12.6528 93.726 12.6528C94.3636 12.6528 94.9587 12.7358 95.4687 12.9432ZM106.648 30.1148V29.8659C106.18 30.1148 105.585 30.2392 105.033 30.2392C103.205 30.2392 102.652 28.2068 102.652 26.6721V0.541477L94.4911 2.6983C95.2987 3.07159 95.4687 4.39886 95.4687 5.14545V10.7034C94.0235 10.0812 92.4083 9.70795 90.7931 9.70795C84.3322 9.70795 81.3567 15.6807 81.3567 21.2801C81.3567 26.921 84.8848 32.479 91.0481 32.479C92.7909 32.479 94.5761 31.9812 96.1488 31.1932C97.169 32.1886 98.9542 32.479 100.314 32.479C102.61 32.479 105.075 31.7738 106.648 30.1148Z" fill="#12449E"/>
+<path d="M125.483 27.2113C125.568 27.004 125.611 26.8381 125.611 26.7136C125.611 26.4648 125.398 26.3403 125.186 26.3403C124.081 26.3403 122.805 28.8704 119.15 28.8704C114.687 28.8704 113.072 24.9301 113.072 20.9068C113.072 18.7915 113.497 12.321 117.492 12.321C121.233 12.321 117.11 17.879 121.955 17.879C123.273 17.879 124.761 17.4642 124.761 15.3489C124.761 11.8648 120.595 9.70795 116.387 9.70795C109.841 9.70795 105.888 14.8096 105.888 20.9898C105.888 27.3358 110.054 32.313 116.515 32.313C120.425 32.313 124.038 30.4881 125.483 27.2113Z" fill="#FF9900"/>
+<path d="M126.683 32.0227H136.545V31.8153C135.992 31.7324 135.185 30.3636 135.185 29.617V0.5L127.023 2.65682C127.619 2.90568 128.044 3.85966 128.044 5.10397V29.617C128.044 30.3636 127.236 31.7324 126.683 31.8153V32.0227Z" fill="#FF9900"/>
+<path d="M145.713 21.0727C145.713 14.8511 147.753 12.7773 149.411 12.7773C151.026 12.7773 153.109 14.8511 153.109 21.0727C153.109 27.2943 151.026 29.4096 149.411 29.4096C147.753 29.4096 145.713 27.2943 145.713 21.0727ZM137.85 21.0727C137.85 27.6261 142.483 32.0227 149.411 32.0227C156.34 32.0227 160.888 27.6261 160.888 21.0727C160.888 14.5193 156.34 10.1227 149.411 10.1227C142.483 10.1227 137.85 14.5193 137.85 21.0727Z" fill="#FF9900"/>
+<path d="M183.214 10.1227L175.053 12.2795C175.605 12.5284 176.03 13.5239 176.03 14.7267V27.2528C175.393 27.7506 174.543 28.0409 173.692 28.0409C171.695 28.0409 170.419 26.5477 170.419 24.6398V10.1227L162.258 12.2795C162.853 12.5284 163.236 13.5239 163.236 14.7267V24.7227C163.236 28.829 165.489 32.479 170.037 32.479C172.715 32.479 175.265 31.0273 176.03 28.5801V28.9949C176.03 33.9721 183.894 33.1426 187.209 29.6585V29.4511C184.744 30.4051 183.214 29.3682 183.214 26.6721V10.1227Z" fill="#FF9900"/>
+<path d="M200.821 12.9432V29.4511C200.821 29.5756 200.693 29.7 200.566 29.7C195.975 29.7 193.892 25.3449 193.892 21.2801C193.892 18.1278 194.912 12.6528 199.078 12.6528C199.715 12.6528 200.31 12.7358 200.821 12.9432ZM212 30.1148V29.8659C211.532 30.1148 210.937 30.2392 210.384 30.2392C208.557 30.2392 208.004 28.2068 208.004 26.6721V0.541477L199.843 2.6983C200.651 3.07159 200.821 4.39886 200.821 5.14545V10.7034C199.375 10.0812 197.76 9.70795 196.145 9.70795C189.684 9.70795 186.709 15.6807 186.709 21.2801C186.709 26.921 190.237 32.479 196.4 32.479C198.143 32.479 199.928 31.9812 201.501 31.1932C202.521 32.1886 204.306 32.479 205.666 32.479C207.962 32.479 210.427 31.7738 212 30.1148Z" fill="#FF9900"/>
+<path d="M36.0966 24.8721C25.7119 31.7228 30.593 -30.9033 0.0740014 28.606C-0.262193 29.4246 0.628099 29.752 1.11994 28.8642C26.3096 -16.5218 14.5802 53.5343 36.6631 25.7662C37.0616 25.2688 36.6444 24.5132 36.0966 24.8721Z" fill="#12449E"/>
+<path d="M17.8298 24.9098C13.3348 21.9567 9.80475 21.0563 5.12294 27.7937C4.46923 28.7318 3.70345 28.014 4.27 27.1262C7.87475 21.4719 11.9713 15.7797 16.0243 19.4129C17.0454 20.3259 18.1473 22.2841 18.7077 24.3305C18.8571 24.8531 18.2843 25.2057 17.8298 24.9098Z" fill="#FF9900"/>
+</svg></a>
+<nav aria-label="Main"><a href="#start">Quick start</a><a href="#options">CLI reference</a><a href="#faq">FAQ</a><a href="#resources">Resources</a></nav>
+<a class="btn compact" href="https://github.com/aradcloud-tech/server-health-check"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6m8-12 6 6-6 6M14 4l-4 16"/></svg> View on GitHub</a>
+</div></header>
+<main>
+<section class="hero"><svg class="pulse" viewBox="0 0 1050 200" fill="none" aria-hidden="true"><path stroke="#78a7e8" stroke-width="2" d="M0 149H171l15-14 16 31 22-93 29 107 15-31h107l13-14 12 14h300l14-10 14 10h129l30-69 27 94 13-25h130"/><circle cx="268" cy="149" r="6" fill="#ff9900"/></svg>
+<div class="wrap grid"><div>
+<div class="badge"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M1 12h6l3-9 5 18 3-9h5"/></svg> Linux command-line tool</div>
+<h1>Server<span>Health Check<b>.</b></span></h1>
+<p class="lead">See CPU, memory, disk usage and uptime in one read-only report. Check local services and export JSON straight from your Linux terminal.</p>
+<div class="actions"><a href="#start" class="btn primary"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6m9 0h7"/></svg> Get started</a><a href="https://github.com/aradcloud-tech/server-health-check/archive/refs/heads/main.zip" class="btn"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Download ZIP</a></div>
+<p class="small">Linux &nbsp;·&nbsp; Python 3.9+ &nbsp;·&nbsp; No third-party packages</p>
+</div>
+<div class="terminal" aria-label="Sample terminal output">
+<div class="top"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div> <span>healthcheck.py</span><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6m9 0h7"/></svg></div>
+<div class="report"><div class="cmd"><span>$</span> python3 healthcheck.py</div><div class="stamp">AradCloud Server Health Check <span class="sep">|</span> <time style="white-space:nowrap">2026-01-01T10:00:00+00:00</time> <span class="sep">|</span> <b class="alert">WARN</b></div>
+<div class="reading "><strong>OK</strong><span>cpu</span><em>20.00%</em></div>
+<div class="reading "><strong>OK</strong><span>ram</span><em>40.00%</em></div>
+<div class="reading "><strong>OK</strong><span>swap</span><em>disabled</em></div>
+<div class="reading warn"><strong>WARN</strong><span>disk</span><em>86.00%</em></div>
+<div class="reading "><strong>OK</strong><span>load</span><em>0.12 / 0.4 / 1.21 <span>(1/5/15 min)</span></em></div>
+<div class="reading "><strong>OK</strong><span>uptime</span><em>1d 1h 1m</em></div>
+</div><div class="caption"><i></i> Sample report · Disk usage exceeds the 80% warning threshold.</div></div></div></section>
+<div class="strip"><div class="wrap facts">
+<div class="feature"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l9 4v6q-1 6-9 10Q4 18 3 12V6zM8 12l3 3 5-6"/></svg><div>Read-only<small>No system changes</small></div></div><div class="feature"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20v13H2zM8 21h8m-4-4v4M6 8l3 3-3 3m6 0h4"/></svg><div>Runs locally<small>No telemetry</small></div></div><div class="feature"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H6v6l-3 3 3 3v6h3M15 3h3v6l3 3-3 3v6h-3"/></svg><div>Text or JSON<small>Ready for scripts</small></div></div><div class="feature"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h11m4 0h3M9 4v6h4V4zM14 14v6h4v-6z"/></svg><div>Custom thresholds<small>Set your own limits</small></div></div>
+</div></div>
+<section class="wrap section how" id="start"><div><div class="eyebrow">Quick start</div><h2>Run your first check</h2><p>Open a terminal on a Linux host or VM with Python 3.9+, Git and a mounted <code>/proc</code>. Clone the repository once, then run the script from its directory.</p><div class="links"><a href="https://github.com/aradcloud-tech/server-health-check/blob/main/healthcheck.py">Inspect source ↗</a><a href="https://gitlab.com/aradcloud/server-health-check">GitLab project ↗</a></div></div>
+<div><div class="options" role="group" aria-label="Choose a command"><button aria-pressed="true">First run</button><button aria-pressed="false">Services</button><button aria-pressed="false">JSON report</button></div>
+<div class="code"><div class="row"><small>Shell</small><button class="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8h13v13H8zM15 5V3H3v12h2"/></svg><span aria-live="polite">Copy</span></button></div><pre tabindex="0" id="command">git clone https://github.com/aradcloud-tech/server-health-check.git
+cd server-health-check
+python3 healthcheck.py</pre></div>
+<p class="small hint" aria-live="polite">Already downloaded the ZIP? Extract it, open the folder and run the last line.</p></div></section>
+<section class="wrap section" id="options"><div class="eyebrow">CLI reference</div><h2>Choose what to check</h2><p>By default, the script samples CPU for one second and checks the filesystem mounted at <code>/</code>.</p>
+<table><thead><tr><th>Option</th><th>Effect</th></tr></thead><tbody>
+<tr><td><code>--path /var</code></td><td>Report space on the filesystem containing /var, including files outside that directory.</td></tr>
+<tr><td><code>--service nginx.service</code></td><td>Check a local systemd service. Repeat the flag for additional units.</td></tr>
+<tr><td><code>--warning 75 --critical 90</code></td><td>Set percentage thresholds for CPU, RAM, swap and disk. Defaults are 80% and 95%.</td></tr>
+<tr><td><code>--json</code></td><td>Write structured output to standard output for automation.</td></tr>
+<tr><td><code>--redact</code></td><td>Replace service names with numbered labels. Review timestamps and readings before sharing.</td></tr>
+</tbody></table>
+<p class="small">Exit codes &nbsp; <code>0 OK</code> · <code>1 WARN</code> · <code>2 CRIT</code> · <code>3 UNKNOWN</code>. Invalid arguments also return 2. Check for valid JSON before interpreting the status.</p>
+</section>
+<div class="wrap section split">
+<section id="faq"><div class="eyebrow">FAQ</div><h2>Common questions</h2>
+<details><summary>Do I need root access?</summary><p>Ordinary user permissions usually suffice. Restricted counters or inaccessible services may return UNKNOWN.</p></details>
+<details><summary>Does this monitor my server continuously?</summary><p>Each run produces a snapshot. Compare several readings across a typical workload cycle before changing server size.</p></details>
+<details><summary>Can I use it inside a container?</summary><p>Some counters may reflect the host instead of the container’s limits. Use a host or VM for the intended readings.</p></details>
+<details><summary>What happens if I have no swap?</summary><p>Disabled swap is reported as OK with a null JSON value. A missing measurement is marked UNKNOWN.</p></details></section>
+<section id="resources"><div class="eyebrow">AradCloud resources</div><h2>After the check</h2><p>Related guides and product information in Persian.</p>
+<a class="more" href="https://aradcloud.com/blog/learning/server-monitoring-guide/">Server monitoring guide<small>Choose which metrics to track over time.</small></a>
+<a class="more" href="https://aradcloud.com/blog/learning/linux-disk-full/">Troubleshoot a full Linux disk<small>Find what is using space before removing files.</small></a>
+<a class="more" href="https://aradcloud.com/products/virtual-private-server/linux/">Linux VPS configurations<small>Compare capacity against your measured workload.</small></a>
+</section></div></main>
+<footer><div class="wrap"><span>AradCloud Server Health Check</span><div><a href="https://github.com/aradcloud-tech/server-health-check">GitHub ↗</a><a href="https://gitlab.com/aradcloud/server-health-check/-/archive/main/server-health-check-main.zip">GitLab ZIP ↓</a></div></div></footer>
+<script>
+const block=document.querySelector('#command'), hint=document.querySelector('.hint'), label=document.querySelector('.copy span');
+const samples=[[block.textContent,hint.textContent],['python3 healthcheck.py --path /var --service nginx.service','Run from the project directory. Replace nginx.service with a systemd unit that should be active on your host.'],['python3 healthcheck.py --json --redact > report.json','Run from the project directory. This creates or overwrites report.json with a snapshot that hides service names.']];
+const choices=document.querySelectorAll('.options button');
+let timer;
+choices.forEach((button,index)=>button.onclick=()=>{
+  choices.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  [block.textContent,hint.textContent]=samples[index];
+  label.textContent='Copy';
+});
+document.querySelector('.copy').onclick=async()=>{
+  clearTimeout(timer);
+  try{await navigator.clipboard.writeText(block.textContent);label.textContent='Copied'}
+  catch{const selection=window.getSelection();selection.selectAllChildren(block);label.textContent='Copy manually'}
+  timer=setTimeout(()=>label.textContent='Copy',2600);
+};
+</script></body></html>
